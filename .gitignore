@@ -1,0 +1,44 @@
+target/
+*.bak
+*.bak2
+*.class
+
+
+# Accidental command-output files
+*Format-Table*
+*FOUR MODULE*
+*ROLE DASHBOARD*
+
+# Local credentials and environment files
+.env
+.env.*
+!.env.example
+config/db.properties
+
+# Logs and temporary files
+*.log
+*.tmp
+*.backup
+*.bak*
+*.before_*
+*.rbac-backup
+
+# Local backup directories
+backup-*/
+encoding-backups/
+database/migrations/review-backups/
+
+# IDE files
+.idea/
+.vscode/
+database/migrations/003_wms_modernization_before_receiving_redesign.sql
+
+# One-time local patch scripts
+/fix-*.ps1
+/rbac-*.ps1
+
+# Temporary helper script
+/scripts/write_file.py
+
+# Obsolete one-time source rewrite script
+/scripts/update_purchase_order.py

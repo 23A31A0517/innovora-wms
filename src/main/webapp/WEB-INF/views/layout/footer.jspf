@@ -1,0 +1,61 @@
+﻿<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+        </div> <!-- End of content-container -->
+    </main> <!-- End of main-content -->
+</div> <!-- End of app-shell -->
+
+<script>
+    // Universal UI Handlers
+    document.addEventListener("DOMContentLoaded", function() {
+        // User profile menu toggle
+        const userBtn = document.getElementById("userMenuBtn");
+        const userPanel = document.getElementById("userDropdownPanel");
+        if (userBtn && userPanel) {
+            userBtn.addEventListener("click", function(e) {
+                e.stopPropagation();
+                userPanel.classList.toggle("show");
+            });
+            document.addEventListener("click", function(e) {
+                if (!userPanel.contains(e.target) && !userBtn.contains(e.target)) {
+                    userPanel.classList.remove("show");
+                }
+            });
+        }
+
+        // Mobile drawer toggle
+        const mobileBtn = document.getElementById("mobileMenuBtn");
+        const sidebar = document.querySelector(".sidebar");
+        if (mobileBtn && sidebar) {
+            mobileBtn.addEventListener("click", function() {
+                sidebar.classList.toggle("mobile-open");
+            });
+        }
+
+        // Auto-dismiss notification toasts after 6 seconds
+        const toasts = document.querySelectorAll(".alert-toast");
+        toasts.forEach(toast => {
+            setTimeout(() => {
+                toast.style.opacity = "0";
+                setTimeout(() => toast.remove(), 400);
+            }, 6000);
+        });
+    });
+
+    // Modal Helpers
+    function openModal(id) {
+        const modal = document.getElementById(id);
+        if (modal) {
+            modal.classList.add("active");
+            document.body.style.overflow = "hidden";
+        }
+    }
+
+    function closeModal(id) {
+        const modal = document.getElementById(id);
+        if (modal) {
+            modal.classList.remove("active");
+            document.body.style.overflow = "";
+        }
+    }
+</script>
+</body>
+</html>

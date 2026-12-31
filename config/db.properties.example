@@ -1,0 +1,16 @@
+﻿# Invora Warehouse Management System - Production Database Configuration Template
+# Set these as environment variables in production, or pass via -D JVM properties.
+#
+# Environment variables:
+#   DB_URL=jdbc:mysql://db-host:3306/inventory_warehouse?useSSL=true&serverTimezone=UTC
+#   DB_USER=invora_app
+#   DB_PASSWORD=your_secure_password_here
+#
+# System properties:
+#   -Ddb.url=jdbc:mysql://db-host:3306/inventory_warehouse
+#   -Ddb.user=invora_app
+#   -Ddb.password=your_secure_password_here
+
+db.url=jdbc:mysql://localhost:3306/inventory_warehouse?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+db.user=invora_app
+db.password=CHANGE_ME_IN_PRODUCTION

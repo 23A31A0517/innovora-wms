@@ -1,0 +1,84 @@
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ page import="com.inventory.model.User" %>
+<%@ page import="com.inventory.util.AccessControlUtil" %>
+<%@ page import="com.inventory.util.CsrfUtil" %>
+<%@ page import="com.inventory.util.HtmlUtil" %>
+<%
+    User topUser = (session != null) ? (User) session.getAttribute("loggedInUser") : null;
+    String topRole = AccessControlUtil.normalizeRole(topUser);
+    String headerCsrfToken = CsrfUtil.getOrGenerateToken(session);
+    String headerCp = request.getContextPath();
+    String assignedWhName = (session != null) ? (String) session.getAttribute("assignedWarehouseName") : null;
+%>
+<header class="top-header">
+    <div class="header-left">
+        <button class="mobile-toggle-btn" id="mobileMenuBtn" aria-label="Toggle navigation">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+        </button>
+
+        <form action="<%= headerCp %>/search" method="get" class="global-search-form">
+            <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input type="text" name="query" placeholder="Search SKU, product, PO, shipment..." value="<%= request.getAttribute("query") != null ? HtmlUtil.escape(request.getAttribute("query")) : "" %>" autocomplete="off" />
+        </form>
+    </div>
+
+    <div class="header-right">
+        <div class="warehouse-scope-indicator">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+            <span>
+                <% if (AccessControlUtil.isAdmin(topUser)) { %>
+                    All Warehouses (Global)
+                <% } else if (assignedWhName != null && !assignedWhName.isEmpty()) { %>
+                    <%= HtmlUtil.escape(assignedWhName) %>
+                <% } else if (topUser != null && topUser.getWarehouseId() != null) { %>
+                    Warehouse #<%= topUser.getWarehouseId() %>
+                <% } else { %>
+                    Unassigned Location
+                <% } %>
+            </span>
+        </div>
+
+        <div class="user-menu-wrapper" id="userMenuWrapper">
+            <button type="button" class="user-menu-trigger" id="userMenuBtn">
+                <div class="user-badge-avatar">
+                    <%= (topUser != null && topUser.getName() != null && !topUser.getName().isEmpty()) ? HtmlUtil.escape(topUser.getName().substring(0, 1).toUpperCase()) : "U" %>
+                </div>
+                <span class="user-name-label"><%= (topUser != null) ? HtmlUtil.escape(topUser.getName()) : "Account" %></span>
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+
+            <div class="user-dropdown-panel" id="userDropdownPanel">
+                <div class="dropdown-header">
+                    <div class="name"><%= (topUser != null) ? HtmlUtil.escape(topUser.getName()) : "User" %></div>
+                    <div class="email"><%= (topUser != null) ? HtmlUtil.escape(topUser.getEmail()) : "" %></div>
+                    <span class="role-badge"><%= HtmlUtil.escape(topRole.replace("_", " ")) %></span>
+                </div>
+                <div class="dropdown-divider"></div>
+                <a href="<%= headerCp %>/profile" class="dropdown-item">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                    <span>My Profile</span>
+                </a>
+                <% if (!AccessControlUtil.isViewer(topUser)) { %>
+                <a href="<%= headerCp %>/change-password" class="dropdown-item">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                    <span>Change Password</span>
+                </a>
+                <% } %>
+                <% if (AccessControlUtil.isAdmin(topUser)) { %>
+                <a href="<%= headerCp %>/settings" class="dropdown-item">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                    <span>System Settings</span>
+                </a>
+                <% } %>
+                <div class="dropdown-divider"></div>
+                <form action="<%= headerCp %>/logout" method="post" class="logout-form">
+                    <input type="hidden" name="csrfToken" value="<%= headerCsrfToken %>" />
+                    <button type="submit" class="dropdown-item logout-btn">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                        <span>Sign Out</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</header>
